@@ -1,0 +1,115 @@
+<!-- file: templates/admin.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<h1 class="mb-4">Admin Dashboard</h1>
+
+{% with messages = get_flashed_messages() %}
+  {% if messages %}
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        {{ messages[0] }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  {% endif %}
+{% endwith %}
+
+<!-- KELOLA AJIAN -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header">
+        <h4 class="mb-0">Kelola Ajian</h4>
+    </div>
+    <div class="card-body">
+        <form action="{{ url_for('add_ajian') }}" method="post" class="mb-4">
+            <div class="mb-3">
+                <label for="nama" class="form-label">Nama Ajian</label>
+                <input type="text" name="nama" class="form-control" required>
+            </div>
+            <div class="mb-3">
+                <label for="deskripsi" class="form-label">Deskripsi Singkat</label>
+                <input type="text" name="deskripsi" class="form-control" required>
+            </div>
+            <div class="mb-3">
+                <label for="ijazah_teks" class="form-label">Teks Ijazah Lengkap</label>
+                <textarea name="ijazah_teks" class="form-control" rows="4" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Tambah Ajian Baru</button>
+        </form>
+        
+        <h5>Daftar Ajian yang Ada</h5>
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>Nama</th>
+                        <th>Deskripsi</th>
+                        <th class="text-end">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ajian in all_ajian %}
+                    <tr>
+                        <td>{{ ajian.nama }}</td>
+                        <td>{{ ajian.deskripsi }}</td>
+                        <td class="text-end">
+                            <form action="{{ url_for('delete_ajian', ajian_id=ajian.id) }}" method="post" onsubmit="return confirm('Anda yakin ingin menghapus ajian ini?');" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- KELOLA USER -->
+<div class="card shadow-sm">
+    <div class="card-header">
+        <h4 class="mb-0">Kelola User</h4>
+    </div>
+    <div class="card-body">
+        <form action="{{ url_for('add_user') }}" method="post" class="mb-4">
+            <div class="row">
+                <div class="col-md-5 mb-3">
+                    <label for="email" class="form-label">Email User Baru</label>
+                    <input type="email" name="email" class="form-control" required>
+                </div>
+                <div class="col-md-5 mb-3">
+                    <label for="password" class="form-label">Password Sementara</label>
+                    <input type="password" name="password" class="form-control" required>
+                </div>
+                <div class="col-md-2 d-flex align-items-end mb-3">
+                    <button type="submit" class="btn btn-success w-100">Buat User</button>
+                </div>
+            </div>
+        </form>
+
+        <h5>Daftar User Terdaftar</h5>
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Email</th>
+                        <th class="text-end">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for user in all_users %}
+                <tr>
+                    <td>{{ user.id }}</td>
+                    <td>{{ user.email }}</td>
+                    <td class="text-end">
+                        <form action="{{ url_for('delete_user', user_id=user.id) }}" method="post" onsubmit="return confirm('Anda yakin ingin menghapus user ini?');" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

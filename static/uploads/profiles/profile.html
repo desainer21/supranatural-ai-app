@@ -1,0 +1,53 @@
+<!-- file: templates/profile.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h3 class="card-title text-center mb-4">Edit Profil</h3>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                  {% if messages %}
+                    {% for category, message in messages %}
+                      <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                      </div>
+                    {% endfor %}
+                  {% endif %}
+                {% endwith %}
+
+                <div class="text-center mb-4">
+                    <img src="{{ url_for('static', filename='uploads/profiles/' + user.profile_image) }}" 
+                         class="rounded-circle" 
+                         alt="Foto Profil" 
+                         width="150" 
+                         height="150"
+                         style="object-fit: cover;">
+                </div>
+
+                <form action="{{ url_for('profile') }}" method="post" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email (tidak dapat diubah)</label>
+                        <input type="email" class="form-control" id="email" value="{{ user.email }}" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Username</label>
+                        <input type="text" class="form-control" id="username" name="username" value="{{ user.username or '' }}" placeholder="Masukkan username Anda">
+                    </div>
+                    <div class="mb-3">
+                        <label for="profile_image" class="form-label">Ganti Foto Profil</label>
+                        <input class="form-control" type="file" id="profile_image" name="profile_image">
+                        <div class="form-text">Gunakan format .jpg, .jpeg, atau .png.</div>
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

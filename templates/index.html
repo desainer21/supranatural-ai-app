@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h3 class="card-title text-center mb-4">Formulir Pendaftaran</h3>
+                <p>Untuk mendapatkan akses penuh ke semua fitur, termasuk ijazah ajian tanpa batas, silakan lengkapi formulir di bawah ini untuk dihubungkan ke Admin.</p>
+                <form action="{{ url_for('daftar') }}" method="post">
+                    <div class="mb-3">
+                        <label for="nama" class="form-label">Nama Lengkap</label>
+                        <input type="text" class="form-control" id="nama" name="nama" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email Anda (untuk dihubungi admin)</label>
+                        <input type="email" class="form-control" id="email" name="email" required>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="agreement" required>
+                        <label class="form-check-label" for="agreement">
+                            Saya setuju dengan biaya administrasi pendaftaran sebesar Rp 25.000.
+                        </label>
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-success">Daftar via WhatsApp Admin</button>
+                    </div>
+                </form>
+                 <hr>
+                <p class="text-center mb-0">Sudah punya akun? <a href="{{ url_for('login') }}">Login di sini</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

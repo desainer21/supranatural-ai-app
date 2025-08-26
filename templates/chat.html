@@ -1,0 +1,182 @@
+<!-- file: templates/chat.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card shadow-sm chat-container mx-auto">
+    <div class="card-header bg-dark text-white">
+        <h5 class="mb-0">Asisten Supranatural AI
+            <span id="guest-info-wrapper" class="d-none">
+                <span class="badge bg-light text-dark float-end mt-1">Sisa Chat Gratis: <span id="remaining-chats">3</span></span>
+            </span>
+        </h5>
+    </div>
+    <div class="card-body chat-box overflow-auto" id="chatBox">
+        <!-- Pesan akan dimuat di sini oleh JavaScript -->
+    </div>
+    <div class="card-footer">
+        <form id="chatForm">
+            <div class="input-group">
+                <input type="text" id="userInput" class="form-control" placeholder="Ketik pesan Anda di sini..." autocomplete="off" required>
+                <button class="btn btn-primary" type="submit">Kirim</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // --- State Management ---
+    let currentConversationId = null;
+    let isGuest = true;
+
+    // --- Element References ---
+    const chatBox = document.getElementById('chatBox');
+    const chatForm = document.getElementById('chatForm');
+    const userInput = document.getElementById('userInput');
+    const newChatBtn = document.getElementById('newChatBtn');
+    const conversationList = document.getElementById('conversation-list');
+    const submitButton = chatForm.querySelector('button[type="submit"]');
+    const guestInfoWrapper = document.getElementById('guest-info-wrapper');
+    const remainingChatsSpan = document.getElementById('remaining-chats');
+    
+    // --- Core Functions ---
+    function scrollToBottom() {
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function addMessageToChatbox(role, content, isTyping = false) {
+        const alignClass = role === 'user' ? 'justify-content-end' : 'justify-content-start';
+        const bubbleClass = role === 'user' ? 'user-bubble' : 'bot-bubble';
+        let messageHtml;
+
+        if (isTyping) {
+            messageHtml = `
+                <div class="d-flex ${alignClass} mb-3" id="${content}">
+                    <div class="p-3 rounded ${bubbleClass}">
+                        <span class="typing-indicator"></span>
+                    </div>
+                </div>`;
+        } else {
+            messageHtml = `
+                <div class="d-flex ${alignClass} mb-3">
+                    <div class="p-3 rounded ${bubbleClass}">${content}</div>
+                </div>`;
+        }
+        chatBox.insertAdjacentHTML('beforeend', messageHtml);
+        scrollToBottom();
+    }
+
+    function loadConversations() {
+        if (isGuest) return;
+        fetch('/api/conversations')
+            .then(res => res.json())
+            .then(convos => {
+                conversationList.innerHTML = '';
+                convos.forEach(convo => {
+                    const convoItem = document.createElement('a');
+                    convoItem.href = '#';
+                    convoItem.className = 'list-group-item list-group-item-action';
+                    convoItem.textContent = convo.title;
+                    convoItem.dataset.id = convo.id;
+                    convoItem.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        loadChat(convo.id);
+                    });
+                    conversationList.appendChild(convoItem);
+                });
+            });
+    }
+
+    function loadChat(convoId) {
+        fetch(`/api/conversation/${convoId}`)
+            .then(res => res.json())
+            .then(messages => {
+                chatBox.innerHTML = '';
+                messages.forEach(msg => addMessageToChatbox(msg.role, msg.content));
+                currentConversationId = convoId;
+                const sidebarEl = document.getElementById('chatHistorySidebar');
+                if (sidebarEl) {
+                    const sidebar = bootstrap.Offcanvas.getInstance(sidebarEl);
+                    if (sidebar) sidebar.hide();
+                }
+            });
+    }
+
+    function startNewChat() {
+        currentConversationId = null;
+        chatBox.innerHTML = '';
+        addMessageToChatbox('model', 'Assalamualaikum, selamat datang di sesi konsultasi yang baru. Ada yang bisa saya bantu?');
+        const sidebarEl = document.getElementById('chatHistorySidebar');
+        if (sidebarEl) {
+            const sidebar = bootstrap.Offcanvas.getInstance(sidebarEl);
+            if (sidebar) sidebar.hide();
+        }
+    }
+
+    // --- Initialization ---
+    fetch('/api/session_status').then(res => res.json()).then(status => {
+        isGuest = !status.logged_in;
+        if (isGuest) {
+            guestInfoWrapper.classList.remove('d-none');
+            remainingChatsSpan.textContent = status.remaining_chats;
+            addMessageToChatbox('model', 'Assalamualaikum, selamat datang. Anda memiliki 3 jatah percakapan gratis.');
+        } else {
+            loadConversations();
+            startNewChat();
+        }
+    });
+
+    // --- Event Listeners ---
+    if (newChatBtn) {
+        newChatBtn.addEventListener('click', startNewChat);
+    }
+
+    chatForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const userMessage = userInput.value.trim();
+        if (userMessage === '') return;
+        addMessageToChatbox('user', userMessage);
+        userInput.value = '';
+
+        const botBubbleId = 'bot-bubble-' + Date.now();
+        addMessageToChatbox('model', botBubbleId, true);
+
+        fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: userMessage, conversation_id: currentConversationId })
+        })
+        .then(res => res.json())
+        .then(data => {
+            const botBubbleWrapper = document.getElementById(botBubbleId);
+            if (botBubbleWrapper) {
+                const botBubble = botBubbleWrapper.querySelector('div');
+                botBubble.innerHTML = data.reply;
+            }
+
+            if (data.remaining_chats !== undefined && data.remaining_chats !== -1) {
+                remainingChatsSpan.textContent = data.remaining_chats;
+            }
+
+            if (data.limit_reached) {
+                userInput.disabled = true;
+                userInput.placeholder = 'Batas percakapan gratis tercapai.';
+                submitButton.disabled = true;
+            }
+
+            if (data.conversation_id && !currentConversationId) {
+                currentConversationId = data.conversation_id;
+                loadConversations();
+            }
+            scrollToBottom();
+        });
+    });
+
+    const style = document.createElement('style');
+    style.innerHTML = `.typing-indicator::after { content: "?"; animation: blink 1s step-start infinite; } @keyframes blink { 50% { opacity: 0; } }`;
+    document.head.appendChild(style);
+});
+</script>
+{% endblock %}

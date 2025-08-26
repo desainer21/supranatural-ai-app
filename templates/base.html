@@ -1,0 +1,194 @@
+<!-- file: templates/base.html -->
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SUPRANATURAL</title>
+    <!-- Link CSS Bootstrap dari CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Menambahkan link ke Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --main-bg-color: #f8f9fa;
+            --main-text-color: #212529;
+            --card-bg-color: #ffffff;
+            --card-text-color: #212529;
+            --border-color: #dee2e6;
+            --link-color: #0d6efd;
+            --bot-bubble-bg: #e9e9eb;
+            --bot-bubble-text: #212529;
+            --user-bubble-bg: #0d6efd;
+            --user-bubble-text: #ffffff;
+        }
+
+        body {
+            background-color: var(--main-bg-color);
+            color: var(--main-text-color);
+            transition: background-color 0.3s, color 0.3s;
+        }
+        
+        .navbar-brand.title-custom {
+            font-family: 'Cinzel Decorative', serif;
+            font-weight: 700;
+            font-size: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .card {
+            background-color: var(--card-bg-color);
+            border-color: var(--border-color);
+            color: var(--card-text-color);
+        }
+        .card h1, .card h2, .card h3, .card h4, .card h5 {
+            color: var(--card-text-color);
+        }
+        .card a {
+            color: var(--link-color);
+        }
+        .form-control {
+            background-color: var(--card-bg-color);
+            color: var(--main-text-color);
+            border-color: var(--border-color);
+        }
+        .form-control:focus {
+            background-color: var(--card-bg-color);
+            color: var(--main-text-color);
+        }
+        .chat-box {
+            height: 60vh;
+        }
+        .message-bubble {
+            word-wrap: break-word;
+        }
+        .bot-bubble {
+            background-color: var(--bot-bubble-bg);
+            color: var(--bot-bubble-text);
+        }
+        .user-bubble {
+            background-color: var(--user-bubble-bg);
+            color: var(--user-bubble-text);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar (Header) -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+        <div class="container-fluid">
+            {% if session.get('user_id') %}
+            <button class="btn btn-dark" type="button" data-bs-toggle="offcanvas" data-bs-target="#chatHistorySidebar" aria-controls="chatHistorySidebar">
+                &#9776; <!-- Karakter hamburger menu -->
+            </button>
+            {% endif %}
+            <a class="navbar-brand title-custom mx-auto" href="{{ url_for('index') }}">SUPRANATURAL</a>
+            <div class="d-flex align-items-center">
+                {% if session.get('user_id') %}
+                    <div class="dropdown me-2">
+                        <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Profil
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{{ url_for('profile') }}">Edit Profil</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#" data-bs-toggle="offcanvas" data-bs-target="#chatHistorySidebar">Riwayat Chat</a></li>
+                            <li><a class="dropdown-item" href="#">Grup</a></li>
+                            <li><a class="dropdown-item" href="#">Pustaka Kitab</a></li>
+                            <li><a class="dropdown-item" href="#">Marketplace</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{{ url_for('logout') }}">Logout</a></li>
+                        </ul>
+                    </div>
+                    <div class="dropdown me-2">
+                        <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Tema
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="#" data-theme="light">Terang</a></li>
+                            <li><a class="dropdown-item" href="#" data-theme="dark">Gelap</a></li>
+                            <li><a class="dropdown-item" href="#" data-theme="sepia">Sepia</a></li>
+                        </ul>
+                    </div>
+                    {% if session.get('is_admin') %}
+                        <a href="{{ url_for('admin') }}" class="btn btn-outline-warning">Admin</a>
+                    {% endif %}
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="btn btn-outline-light me-2">Login</a>
+                    <a href="{{ url_for('register') }}" class="btn btn-primary">Daftar</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Struktur Sidebar (Offcanvas) -->
+    <div class="offcanvas offcanvas-start" tabindex="-1" id="chatHistorySidebar" aria-labelledby="sidebarLabel">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="sidebarLabel">Riwayat Konsultasi</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body">
+            <div class="d-grid gap-2 mb-3">
+                <button class="btn btn-primary" id="newChatBtn">Percakapan Baru</button>
+            </div>
+            <hr>
+            <div id="conversation-list" class="list-group">
+                <!-- Daftar riwayat akan dimuat di sini oleh JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Wadah untuk Konten Halaman -->
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Link JavaScript Bootstrap dari CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- JavaScript untuk logika ganti tema -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const themeOptions = {
+                light: {
+                    '--main-bg-color': '#f8f9fa', '--main-text-color': '#212529', '--card-bg-color': '#ffffff', '--card-text-color': '#212529', '--border-color': '#dee2e6', '--link-color': '#0d6efd', '--bot-bubble-bg': '#e9e9eb', '--bot-bubble-text': '#212529', '--user-bubble-bg': '#0d6efd', '--user-bubble-text': '#ffffff'
+                },
+                dark: {
+                    '--main-bg-color': '#212529', '--main-text-color': '#dee2e6', '--card-bg-color': '#343a40', '--card-text-color': '#f8f9fa', '--border-color': '#495057', '--link-color': '#58a6ff', '--bot-bubble-bg': '#495057', '--bot-bubble-text': '#f8f9fa', '--user-bubble-bg': '#58a6ff', '--user-bubble-text': '#212529'
+                },
+                sepia: {
+                    '--main-bg-color': '#f1e7d0', '--main-text-color': '#433422', '--card-bg-color': '#fdfaf2', '--card-text-color': '#433422', '--border-color': '#d3c5a5', '--link-color': '#8b4513', '--bot-bubble-bg': '#d3c5a5', '--bot-bubble-text': '#433422', '--user-bubble-bg': '#8b4513', '--user-bubble-text': '#fdfaf2'
+                }
+            };
+
+            function applyTheme(themeName) {
+                const theme = themeOptions[themeName];
+                if (!theme) return;
+                for (const [key, value] of Object.entries(theme)) {
+                    document.documentElement.style.setProperty(key, value);
+                }
+                localStorage.setItem('selectedTheme', themeName);
+            }
+
+            const savedTheme = localStorage.getItem('selectedTheme');
+            if (savedTheme) {
+                applyTheme(savedTheme);
+            }
+
+            document.querySelectorAll('.dropdown-item[data-theme]').forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const themeName = this.getAttribute('data-theme');
+                    applyTheme(themeName);
+                });
+            });
+        });
+    </script>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>
